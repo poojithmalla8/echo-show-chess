@@ -31,7 +31,7 @@ type PuzzleSession struct {
 	P        Puzzle
 	Game     *Game
 	Start    *Game // position as first shown
-	Idx      int    // next expected solution move
+	Idx      int   // next expected solution move
 	Solved   bool
 	Mistakes int
 	Selected string

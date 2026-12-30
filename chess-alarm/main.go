@@ -15,7 +15,7 @@ import (
 	"github.com/HuskerMinion/techo5/echod/pkg/addonapi"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 type view int
 
@@ -25,12 +25,14 @@ const (
 	viewEdit
 	viewPuzzle
 	viewSolved
+	viewPlay
 )
 
 type settings struct {
 	Username    string
 	PuzzleLevel string // easy, medium, hard, any
 	Sound       bool
+	PlayLevel   string // computer strength for Play chess: easy, medium, hard
 }
 
 type app struct {
@@ -43,6 +45,8 @@ type app struct {
 	view    view
 	ringing bool
 	ring    *PuzzleSession
+	play    *PlayGame
+	rating  string
 	solvedT time.Time
 
 	practice    *PuzzleSession
@@ -69,7 +73,7 @@ type app struct {
 }
 
 func defaultSettings() settings {
-	return settings{PuzzleLevel: "medium", Sound: true}
+	return settings{PuzzleLevel: "medium", Sound: true, PlayLevel: "medium"}
 }
 
 func parseSettings(v map[string]any) settings {
@@ -82,6 +86,9 @@ func parseSettings(v map[string]any) settings {
 	}
 	if x, ok := v["alarm_sound"].(bool); ok {
 		s.Sound = x
+	}
+	if x, ok := v["play_level"].(string); ok && x != "" {
+		s.PlayLevel = x
 	}
 	return s
 }
@@ -253,7 +260,18 @@ func (a *app) loadReplays(ctx context.Context) {
 		reps = FamousReplays()
 		user = ""
 	}
+	rating := ""
+	if user != "" {
+		cctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		if r, err := FetchChessComRating(cctx, user); err == nil {
+			rating = r
+		} else {
+			log.Printf("chess.com rating for %q: %v", user, err)
+		}
+		cancel()
+	}
 	a.mu.Lock()
+	a.rating = rating
 	a.replays = reps
 	a.replayUser = user
 	a.replayIdx, a.replayPly = 0, 0
@@ -388,7 +406,6 @@ func (a *app) checkDue(ctx context.Context, now time.Time) {
 		a.startRing(ctx, "clock")
 	}
 }
-
 
 func (a *app) choosePuzzle(ctx context.Context) Puzzle {
 	today := time.Now().Format("2006-01-02")
@@ -546,12 +563,19 @@ func (a *app) onCommand(ctx context.Context, name string, args map[string]any) {
 		a.openPage(ctx)
 	case "show":
 		a.openPage(ctx)
+	case "play":
+		a.openPage(ctx)
+		a.mu.Lock()
+		ringing := a.ringing
+		a.mu.Unlock()
+		if !ringing {
+			a.openPlay()
+		}
 	}
 	a.push(ctx, true)
 }
 
 // ---------- touch ----------
-
 
 func (a *app) onTouch(ctx context.Context, id string) {
 	log.Printf("touch %s", id)
@@ -563,6 +587,10 @@ func (a *app) onTouch(ctx context.Context, id string) {
 	if strings.HasPrefix(id, "sq_") {
 		n, err := strconv.Atoi(strings.TrimPrefix(id, "sq_"))
 		if err != nil || n < 0 || n > 63 {
+			return
+		}
+		if v == viewPlay && !ringing {
+			a.onPlaySquare(ctx, n)
 			return
 		}
 		a.mu.Lock()
@@ -593,7 +621,24 @@ func (a *app) onTouch(ctx context.Context, id string) {
 		return
 	}
 
+	if strings.HasPrefix(id, "play_") && !ringing {
+		if a.onPlayButton(ctx, id) {
+			return
+		}
+	}
+
 	switch id {
+	case "btn_play":
+		if ringing {
+			return
+		}
+		a.openPlay()
+	case "btn_home":
+		a.mu.Lock()
+		if !ringing {
+			a.view = viewClock
+		}
+		a.mu.Unlock()
 	case "btn_puzzles":
 		if ringing {
 			return
@@ -676,12 +721,6 @@ func (a *app) onTouch(ctx context.Context, id string) {
 			} else {
 				a.view = viewClock
 			}
-		}
-		a.mu.Unlock()
-	case "btn_home":
-		a.mu.Lock()
-		if !ringing {
-			a.view = viewClock
 		}
 		a.mu.Unlock()
 	case "tog_enabled":

@@ -2,24 +2,54 @@
   "id": "chess-alarm",
   "name": "Chess Alarm",
   "author": "poojithmalla8",
-  "summary": "A chess alarm clock: set alarms on the Echo Show; when one rings, a chess puzzle appears and the alarm stops only when the puzzle is solved. Background replays games from a Chess.com account. Shows as an app tile and as a clock style.",
+  "summary": "A chess alarm clock: set alarms on the Echo Show; when one rings, a chess puzzle appears and the alarm stops only when the puzzle is solved. Play chess against the computer or two players on the same screen. Background replays games from a Chess.com account. Shows as an app tile and as a clock style.",
   "repo": "https://github.com/poojithmalla8/echo-show-chess",
   "page": "https://poojithmalla8.github.io/echo-show-chess/",
-  "versions": [{
-    "version": "0.1.0",
-    "min_techo5": {"show": "v1.6.73"},
-    "binaries": {
-      "arm": {"url": "https://github.com/poojithmalla8/echo-show-chess/releases/download/v0.1.0/chess-alarm-arm", "sha256": "56fa300851099c1647a00d33e01fdd8cf6ef0bebbe890dc89e8e09e33ca612d7", "size": 7667872}
-    },
-    "manifest": {"url": "https://github.com/poojithmalla8/echo-show-chess/releases/download/v0.1.0/addon.json", "sha256": "d39fa2c963a0dc897251f740aaf119744913b51956309c872dead92f5052f39f", "size": 752},
-    "api": 1,
-    "looks": true,
-    "capabilities": ["screen", "screen.full", "screen.face", "sound", "timers", "settings", "commands"],
-    "requires": ["api1", "look1", "screen1", "face1", "page1"],
-    "commands": ["ring", "show"],
-    "ports": [],
-    "root": false,
-    "memory_mb": 48,
-    "disk_mb": 12
-  }]
+  "versions": [
+    {
+      "version": "0.2.0",
+      "min_techo5": {
+        "show": "v1.6.73"
+      },
+      "binaries": {
+        "arm": {
+          "url": "https://github.com/poojithmalla8/echo-show-chess/releases/download/v0.2.0/chess-alarm-arm",
+          "sha256": "ae831a38dd1e56fc7de2b9464dfcb4bd1215565344318d505ec8dc8646100c00",
+          "size": 7733408
+        }
+      },
+      "manifest": {
+        "url": "https://github.com/poojithmalla8/echo-show-chess/releases/download/v0.2.0/addon.json",
+        "sha256": "c048c84cf86d7e0bcff27075eb85275bb4856beef6cb5973756647f8927be43d",
+        "size": 902
+      },
+      "api": 1,
+      "looks": true,
+      "capabilities": [
+        "screen",
+        "screen.full",
+        "screen.face",
+        "sound",
+        "timers",
+        "settings",
+        "commands"
+      ],
+      "requires": [
+        "api1",
+        "look1",
+        "screen1",
+        "face1",
+        "page1"
+      ],
+      "commands": [
+        "ring",
+        "show",
+        "play"
+      ],
+      "ports": [],
+      "root": false,
+      "memory_mb": 48,
+      "disk_mb": 12
+    }
+  ]
 }

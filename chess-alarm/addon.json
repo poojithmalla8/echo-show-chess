@@ -1,6 +1,6 @@
 {
   "id": "chess-alarm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "command": [
     "chess-alarm"
   ],
@@ -20,12 +20,14 @@
   ],
   "commands": [
     {"name": "ring"},
-    {"name": "show"}
+    {"name": "show"},
+    {"name": "play"}
   ],
   "settings": {
     "fields": [
       {"key": "chesscom_username", "label": "Chess.com username (empty: famous games)", "type": "string", "max": 64},
       {"key": "puzzle_level", "label": "Puzzle difficulty", "type": "select", "options": ["easy", "medium", "hard", "any"]},
+      {"key": "play_level", "label": "Play chess: computer strength", "type": "select", "options": ["easy", "medium", "hard"]},
       {"key": "alarm_sound", "label": "Alarm sound until solved", "type": "bool"}
     ],
     "test": false

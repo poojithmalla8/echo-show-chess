@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	colText  = "#f1f1f0"
-	colDim   = "#b9b6b2"
+	colText   = "#f1f1f0"
+	colDim    = "#b9b6b2"
 	colGreenT = "#a3d160"
 	colAmberT = "#f0b429"
 )
@@ -65,6 +65,8 @@ func (a *app) build(now time.Time) (addonapi.Block, string, string) {
 		return a.alarmsScene(now), "plain", "plain"
 	case a.view == viewEdit:
 		return a.editScene(), "plain", "plain"
+	case a.view == viewPlay && a.play != nil:
+		return a.playScene(), "puzzle", a.playImageKey()
 	}
 	return a.clockScene(now), "clock", a.clockImageKey()
 }
@@ -101,9 +103,10 @@ func (a *app) clockScene(now time.Time) addonapi.Block {
 		addonapi.CanvasSlot("date", 0.20, 0.50, 0.60, 0.08, text(now.Format("Monday, January 2"), "body", "center", false, 1), colText),
 		addonapi.CanvasSlot("next", 0.20, 0.585, 0.60, 0.08, text(sub, "body", "center", true, 1), colGreenT),
 		addonapi.CanvasSlot("replay", 0.10, 0.675, 0.80, 0.07, text(src+": "+replay, "small", "center", false, 1), colDim),
-		addonapi.CanvasSlot("btn_puzzles", 0.08, 0.80, 0.26, 0.15, button("btn_puzzles", "Play puzzles", "mdi:chess-knight")),
-		addonapi.CanvasSlot("btn_alarms", 0.37, 0.80, 0.26, 0.15, button("btn_alarms", "View alarms", "mdi:alarm")),
-		addonapi.CanvasSlot("btn_set", 0.66, 0.80, 0.26, 0.15, chip("btn_set", "Set alarm", "mdi:alarm-plus", enabled)),
+		addonapi.CanvasSlot("btn_puzzles", 0.02, 0.80, 0.23, 0.15, button("btn_puzzles", "Puzzles", "mdi:chess-knight")),
+		addonapi.CanvasSlot("btn_play", 0.265, 0.80, 0.23, 0.15, button("btn_play", "Play chess", "mdi:chess-queen")),
+		addonapi.CanvasSlot("btn_alarms", 0.51, 0.80, 0.23, 0.15, button("btn_alarms", "Alarms", "mdi:alarm")),
+		addonapi.CanvasSlot("btn_set", 0.755, 0.80, 0.225, 0.15, chip("btn_set", "Set alarm", "mdi:alarm-plus", enabled)),
 	}
 	return addonapi.Canvas("clock", "opensans", slots...)
 }
@@ -305,6 +308,29 @@ func (a *app) ensureImage(ctx context.Context, bg, key string) error {
 		a.bgKey = key
 		a.mu.Unlock()
 	case "puzzle":
+		a.mu.Lock()
+		playView := a.view == viewPlay && !a.ringing && a.play != nil
+		pg := a.play
+		a.mu.Unlock()
+		if playView {
+			a.mu.Lock()
+			same := a.puzzleKey == key
+			a.mu.Unlock()
+			if same {
+				return nil
+			}
+			img, err := RenderPlay(pg)
+			if err != nil {
+				return err
+			}
+			if err := put("puzzle", img); err != nil {
+				return err
+			}
+			a.mu.Lock()
+			a.puzzleKey = key
+			a.mu.Unlock()
+			return nil
+		}
 		a.mu.Lock()
 		if a.puzzleKey == key {
 			a.mu.Unlock()

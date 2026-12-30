@@ -102,14 +102,14 @@
   <section>
     <h2>The chess alarm add-on</h2>
     <div class="grid">
-      <div class="card"><h3>A separate TECHO5 add-on</h3><p>The Go add-on <code>chess-alarm</code> v0.1.0 lives in this repository and runs beside <code>jarvis-ui</code>. It shows as a tile in the Add-ons drawer and as the clock style <em>Chess Alarm (Add-on)</em>.</p></div>
+      <div class="card"><h3>A separate TECHO5 add-on</h3><p>The Go add-on <code>chess-alarm</code> v0.2.0 lives in this repository and runs beside <code>jarvis-ui</code>. It shows as a tile in the Add-ons drawer and as the clock style <em>Chess Alarm (Add-on)</em>.</p></div>
       <div class="card"><h3>Clock screen</h3><p>Big time, date, the next alarm, and a chess background that replays games from a Chess.com account, or famous games when no username is set. Buttons: <em>Play puzzles</em>, <em>View alarms</em>, <em>Set alarm</em>.</p></div>
       <div class="card"><h3>Puzzle alarm</h3><p>The add-on schedules its own alarm. When it rings, the puzzle appears and the alarm sound repeats until the solution is played by touch. Then it shows "Good morning!".</p></div>
       <div class="card"><h3>Puzzle sources</h3><p>First alarm of the day: the Chess.com daily puzzle. Later alarms: puzzles from the Lichess open database (CC0). 600 Lichess puzzles are bundled, so the alarm works offline.</p></div>
       <div class="card"><h3>Home Assistant</h3><p>The Home Assistant math puzzle alarm has been replaced by the chess alarm. Home Assistant can start it or open its page with the add-on commands <code>ring</code> and <code>show</code>. A command from Home Assistant counts as a person asking, so the puzzle page opens even when a plain timer ring could not open it.</p></div>
       <div class="card"><h3>Commands</h3><p><code>ring</code>: start the alarm and open the puzzle page. <code>show</code>: open the chess alarm page.</p></div>
     </div>
-    <p class="note" style="margin-top:16px"><strong>Status:</strong> built and tested on the TECHO5 fake add-on daemon, and published as <a href="https://github.com/poojithmalla8/echo-show-chess/releases/tag/v0.1.0">release v0.1.0</a>. Not yet installed on the Echo Show.</p>
+    <p class="note" style="margin-top:16px"><strong>Status:</strong> built and tested on the TECHO5 fake add-on daemon, and published as <a href="https://github.com/poojithmalla8/echo-show-chess/releases/tag/v0.2.0">release v0.2.0</a>. Not yet installed on the Echo Show.</p>
   </section>
 
   <section>
@@ -129,7 +129,7 @@
     <h2>Install</h2>
     <ol class="steps">
       <li>Open the Echo Show's TECHO5 setup page and go to <strong>System → Add-ons</strong>.</li>
-      <li>Choose <strong>Install your own add-on</strong> and enter:<br><code>https://github.com/poojithmalla8/echo-show-chess/releases/download/v0.1.0/chess-alarm-entry.json</code></li>
+      <li>Choose <strong>Install your own add-on</strong> and enter:<br><code>https://github.com/poojithmalla8/echo-show-chess/releases/download/v0.2.0/chess-alarm-entry.json</code></li>
       <li>Press <strong>Look at it</strong>, check the details (no ports, not root, 48 MB memory), tick the box and press <strong>Install</strong>.</li>
       <li>Open <strong>Chess Alarm</strong> from the Add-ons tab of the drawer, or choose <strong>Chess Alarm (Add-on)</strong> as the clock style.</li>
       <li>Optional: set the Chess.com username, puzzle difficulty and alarm sound in the add-on's settings.</li>
@@ -138,8 +138,28 @@
       <tr><th>Setting</th><th>Choices</th><th>Default</th><th>Meaning</th></tr>
       <tr><td><code>chesscom_username</code></td><td>text, up to 64 characters</td><td>empty</td><td>Chess.com account whose games are replayed in the background. Empty: famous games.</td></tr>
       <tr><td><code>puzzle_level</code></td><td>easy, medium, hard, any</td><td>medium</td><td>Difficulty of the Lichess puzzles.</td></tr>
+      <tr><td><code>play_level</code></td><td>easy, medium, hard</td><td>medium</td><td>Starting strength of the computer in Play chess.</td></tr>
       <tr><td><code>alarm_sound</code></td><td>on / off</td><td>on</td><td>Keep playing the alarm sound until the puzzle is solved.</td></tr>
     </table>
+  </section>
+
+  <section>
+    <h2>Play chess (v0.2.0)</h2>
+    <div class="grid">
+      <div class="card"><h3>Against the computer</h3><p>Offline play against a small built-in engine (negamax with alpha-beta pruning). Choose easy, medium or hard, and play as White or Black.</p></div>
+      <div class="card"><h3>Two players</h3><p>Pass-and-play on the same screen: two people take turns on the Echo Show.</p></div>
+      <div class="card"><h3>Controls</h3><p>Tap a piece, then where it goes. The selected piece is marked <code>*</code>, legal destinations <code>+</code>, captures <code>x</code>. <em>Undo</em>, <em>New</em> and <em>Clock</em> buttons, and game-over detection for checkmate, stalemate and draws.</p></div>
+      <div class="card"><h3>Chess.com rating</h3><p>If a Chess.com username is set, the Play chess screen shows that account's Chess.com rating.</p></div>
+      <div class="card"><h3>Online play</h3><p>Not included. Chess.com's public API is read-only and cannot play moves. Lichess's Board API can, but needs a personal Lichess token and a live game stream.</p></div>
+      <div class="card"><h3>Command</h3><p><code>play</code> opens the Play chess screen from Home Assistant.</p></div>
+    </div>
+    <div class="grid" style="margin-top:18px">
+      <figure style="margin:0"><img src="screenshots/play-01-clock.png" alt="Clock with Play chess button" style="width:100%;border-radius:10px"><figcaption class="caption">Clock with the Play chess button</figcaption></figure>
+      <figure style="margin:0"><img src="screenshots/play-03-play-e2-selected.png" alt="Piece selected" style="width:100%;border-radius:10px"><figcaption class="caption">Piece selected: * selected, + legal moves</figcaption></figure>
+      <figure style="margin:0"><img src="screenshots/play-04-play-after-reply.png" alt="After the computer reply" style="width:100%;border-radius:10px"><figcaption class="caption">After the computer's reply</figcaption></figure>
+      <figure style="margin:0"><img src="screenshots/play-09-play-as-black.png" alt="Playing as Black" style="width:100%;border-radius:10px"><figcaption class="caption">Playing as Black, hard</figcaption></figure>
+      <figure style="margin:0"><img src="screenshots/play-12-two-player-checkmate.png" alt="Two players checkmate" style="width:100%;border-radius:10px"><figcaption class="caption">Two players: checkmate</figcaption></figure>
+    </div>
   </section>
 
   <section>

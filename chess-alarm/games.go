@@ -18,7 +18,7 @@ type Replay struct {
 
 var httpClient = &http.Client{Timeout: 20 * time.Second}
 
-const userAgent = "echo-show-chess/0.1 (https://github.com/poojithmalla8/echo-show-chess)"
+const userAgent = "echo-show-chess/0.2 (https://github.com/poojithmalla8/echo-show-chess)"
 
 func httpGet(ctx context.Context, url string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
