@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Show Chess Alarm Clock</title>
+<meta name="description" content="A chess alarm clock add-on app for the TECHO5 Echo Show 5: the alarm only turns off once you solve a chess puzzle.">
+<style>
+  :root{--bg:#262421;--panel:#312e2b;--panel2:#3c3936;--text:#e8e6e3;--muted:#a8a49f;--green:#81b64c;--green2:#a3d160;--light:#ebecd0;--dark:#779556}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  a{color:var(--green2)}
+  header{padding:56px 20px 36px;text-align:center;background:radial-gradient(ellipse at top,#3a3a33 0%,var(--bg) 70%)}
+  header h1{font-size:clamp(2rem,5vw,3.2rem);margin:0 0 8px}
+  header h1 span{color:var(--green)}
+  header p{color:var(--muted);max-width:680px;margin:8px auto}
+  .badge{display:inline-block;border:1px solid var(--green);color:var(--green2);border-radius:999px;padding:3px 12px;font-size:.85rem;margin-bottom:14px}
+  main{max-width:1040px;margin:0 auto;padding:0 20px 60px}
+  section{margin-top:48px}
+  h2{font-size:1.6rem;margin:0 0 14px;border-left:5px solid var(--green);padding-left:12px}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--panel);border-radius:14px;padding:18px 20px}
+  .card h3{margin:0 0 6px;color:var(--green2)}
+  .card p{margin:0;color:var(--muted)}
+  .hero{display:grid;gap:28px;grid-template-columns:1.1fr 1fr;align-items:center}
+  @media(max-width:800px){.hero{grid-template-columns:1fr}}
+  /* Echo Show mock */
+  .device{background:#111;border-radius:26px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .screen{position:relative;aspect-ratio:2/1;border-radius:8px;overflow:hidden;background:#1f1e1c}
+  .bgboard{position:absolute;inset:0;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(8,1fr);opacity:.28}
+  .bgboard i{display:block}
+  .bgboard i.d{background:var(--dark)} .bgboard i.l{background:var(--light)}
+  .clock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 2px 8px #000}
+  .clock .t{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:700;letter-spacing:1px}
+  .clock .s{color:#d6d3cf;font-size:.95rem}
+  .btns{position:absolute;left:0;right:0;bottom:8%;display:flex;gap:8px;justify-content:center}
+  .btns b{font-weight:600;font-size:.75rem;background:#3c3936cc;border-radius:6px;padding:4px 9px}
+  .btns b.on{background:var(--green);color:#1b1b1b}
+  .caption{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px}
+  /* puzzle mock */
+  .puzzle{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);width:min(320px,80vw);aspect-ratio:1;border-radius:6px;overflow:hidden;font-size:clamp(18px,4vw,30px)}
+  .board div{display:flex;align-items:center;justify-content:center}
+  .board .l{background:var(--light)} .board .d{background:var(--dark)}
+  .board .hl{outline:3px solid #f6f669;outline-offset:-3px}
+  .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+  .bk{color:#111}
+  ol.steps{padding-left:22px}
+  ol.steps li{margin:6px 0}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #444;vertical-align:top}
+  th{background:var(--panel2)}
+  code{background:#1b1a19;padding:1px 6px;border-radius:5px;font-size:.92em}
+  footer{color:var(--muted);text-align:center;padding:30px 20px;border-top:1px solid #3a3835;font-size:.9rem}
+  .note{background:#3a3320;border-left:4px solid #e0b341;padding:12px 16px;border-radius:8px;color:#f0e6cc}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">TECHO5 add-on app · Echo Show 5</div>
+  <h1>Chess <span>Alarm Clock</span></h1>
+  <p>An alarm clock that only turns off once you solve a chess puzzle, recreated as an add-on application for Poojith's Echo Show setup.</p>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <h2>The idea</h2>
+      <p>The project comes from an Instagram reel by <a href="https://www.instagram.com/kitscreates/">kit (@kitscreates)</a>: a chess alarm clock built for her boyfriend. It runs on an ESP32 with a built-in touch display and a speaker. The design follows Chess.com's look: the same dark palette, a green pawn mascot, and a background that animates replays of real games from a Chess.com account, starting with the latest game and working backwards.</p>
+      <p>When the alarm rings, the only way to stop it is to solve a chess puzzle on the touchscreen. The first alarm of the day uses Chess.com's daily puzzle. Any later alarms use puzzles from the Lichess open puzzle database.</p>
+    </div>
+    <div>
+      <div class="device" aria-label="Mock-up of the clock screen on an Echo Show 5">
+        <div class="screen">
+          <div class="bgboard" id="bg"></div>
+          <div class="clock">
+            <div style="font-size:1.6rem">♟️</div>
+            <div class="t">7:00 <small style="font-size:.45em">AM</small></div>
+            <div class="s">chess alarm · solve a puzzle to stop it</div>
+          </div>
+          <div class="btns"><b>Play puzzles</b><b>View alarms</b><b class="on">Set alarm</b></div>
+        </div>
+      </div>
+      <div class="caption">Concept mock-up for the 960×480 Echo Show 5 screen (not a screenshot).</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How the original works</h2>
+    <div class="grid">
+      <div class="card"><h3>1 · The parts</h3><p>An ESP32 microcontroller with a built-in display, plus a small speaker wired to it. That is the whole hardware list.</p></div>
+      <div class="card"><h3>2 · The design</h3><p>Chess.com-style colors and a pawn logo. The background replays real games from a Chess.com account through Chess.com's public data API, newest game first.</p></div>
+      <div class="card"><h3>3 · The alarm &amp; puzzles</h3><p>The alarm turns off only when the puzzle is solved by touch. First alarm of the day: Chess.com daily puzzle. Later alarms: Lichess puzzle library.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The Echo Show setup it plugs into</h2>
+    <p>The Echo Show 5 (2nd gen, 960×480) runs <strong>TECHO5</strong>, a custom firmware on LineageOS. TECHO5 supports <strong>add-ons</strong>: small programs that run on the device and talk to it through the TECHO5 add-on API. They can draw their own screen, play sound, read Home Assistant entities and react to touch. The current home screen, <em>Jarvis Dashboard (Add-on)</em>, is one of these: the Go add-on <code>jarvis-ui</code> in <a href="https://github.com/poojithmalla8/jarvis-local-voice-assistant">poojithmalla8/jarvis-local-voice-assistant</a> (<code>echo-show/jarvis-ui/</code>). Home Assistant and the voice pipeline run on a Beelink mini PC.</p>
+    <p>Add-ons are installed from the device's setup page under <strong>System → Add-ons</strong>. A personal add-on goes in through <strong>Install your own add-on</strong>, which takes the address of an entry JSON hosted on GitHub releases. Each add-on with a screen gets a tile under the <strong>Add-ons</strong> tab of the drawer (swipe in from the right edge of the clock).</p>
+  </section>
+
+  <section>
+    <h2>Plan: chess alarm as an add-on app</h2>
+    <div class="grid">
+      <div class="card"><h3>A separate TECHO5 add-on</h3><p>A new Go add-on, <code>chess-alarm</code>, in this repository. It sits beside <code>jarvis-ui</code> and does not change it. It gets its own tile in the Add-ons drawer.</p></div>
+      <div class="card"><h3>Clock screen</h3><p>Big time, chess-themed background with animated game replays, and buttons for <em>Play puzzles</em>, <em>View alarms</em> and <em>Set alarm</em>. Drawn with the add-on API's scene and canvas blocks and uploaded board images.</p></div>
+      <div class="card"><h3>Puzzle alarm</h3><p>The add-on sets its own alarm timer. When it rings, it opens the puzzle screen and plays the alarm sound. The alarm stops only when the solution is played on the board.</p></div>
+      <div class="card"><h3>Puzzle sources</h3><p>First alarm of the day: <code>api.chess.com/pub/puzzle</code>. Later alarms: the Lichess puzzle database (<code>database.lichess.org</code>, CC0), cached on the device or served from the Beelink.</p></div>
+      <div class="card"><h3>Game replays</h3><p>Chess.com public API: <code>/pub/player/{user}/games/archives</code> and the monthly game lists. The Chess.com username is a setting on the add-on.</p></div>
+      <div class="card"><h3>Works with the existing puzzle alarm</h3><p>Home Assistant already has a math puzzle alarm (<code>input_boolean.jarvis_alarm_ringing</code>). The chess alarm can run on its own or take over that alarm, depending on what Poojith prefers.</p></div>
+    </div>
+    <ol class="steps" style="margin-top:18px">
+      <li>Write <code>chess-alarm</code> (Go, TECHO5 add-on API) with <code>addon.json</code> declaring <code>screen</code>, <code>sound</code>/<code>audio.play</code>, <code>timers</code> and <code>settings</code>.</li>
+      <li>Add a chess rules engine for legal moves and solution checking, plus a board renderer that turns a position into a PNG.</li>
+      <li>Fetch puzzles and games, and cache them so the alarm still works offline.</li>
+      <li>Build the ARM binary, publish a release with <code>addon.json</code> and an entry JSON with SHA-256 hashes.</li>
+      <li>Install it on the Echo Show from <strong>Install your own add-on</strong> and test the alarm end to end.</li>
+    </ol>
+    <p class="note" style="margin-top:16px"><strong>Status:</strong> planning and project page. The add-on itself has not been built or installed on the Echo Show yet.</p>
+  </section>
+
+  <section>
+    <h2>Puzzle screen</h2>
+    <div class="card puzzle">
+      <div class="board" id="board"></div>
+      <div>
+        <h3 style="color:var(--green2);margin-top:0">Solve to stop the alarm</h3>
+        <p style="color:var(--muted)">The board shows the puzzle position. Tap a piece, then tap its destination. A wrong move keeps the alarm ringing. The right line dismisses it with a "Good morning!" message, as in the original.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Credits and sources</h2>
+    <table>
+      <tr><th>What</th><th>Source</th></tr>
+      <tr><td>Original project and reel</td><td><a href="https://www.instagram.com/reel/Dhb88IWtVRO/">kit (@kitscreates) on Instagram: chess alarm clock tutorial</a>. Design inspired by Chess.com.</td></tr>
+      <tr><td>Daily puzzle</td><td><a href="https://www.chess.com/news/view/published-data-api">Chess.com Published-Data API</a> (<code>https://api.chess.com/pub/puzzle</code>)</td></tr>
+      <tr><td>Puzzle library</td><td><a href="https://database.lichess.org/#puzzles">Lichess open database: puzzles</a> (CC0)</td></tr>
+      <tr><td>Echo Show add-on platform</td><td><a href="https://github.com/HuskerMinion/techo5">TECHO5</a> and its add-on API</td></tr>
+      <tr><td>Existing Echo Show dashboard add-on</td><td><a href="https://github.com/poojithmalla8/jarvis-local-voice-assistant">poojithmalla8/jarvis-local-voice-assistant</a></td></tr>
+    </table>
+    <p style="color:var(--muted)">This is an independent recreation. It is not affiliated with Chess.com, Lichess or the reel's creator. Chess.com's name and logo belong to Chess.com.</p>
+  </section>
+</main>
+<footer>Echo Show Chess Alarm Clock · <a href="https://github.com/poojithmalla8/echo-show-chess">poojithmalla8/echo-show-chess</a></footer>
+<script>
+(function(){
+  var bg=document.getElementById('bg');
+  for(var r=0;r<8;r++)for(var c=0;c<16;c++){var i=document.createElement('i');i.className=((r+c)%2?'d':'l');bg.appendChild(i);}
+  // Sample position (illustrative)
+  var pos=[
+   "r...k..r",
+   "..q..ppp",
+   ".p......",
+   "...p....",
+   "...P....",
+   ".Q..P...",
+   ".....PPP",
+   ".b..KB.R"];
+  var glyph={r:'♜',q:'♛',k:'♚',p:'♟',b:'♝',n:'♞',R:'♜',Q:'♛',K:'♚',P:'♟',B:'♝',N:'♞'};
+  var white={R:1,Q:1,K:1,P:1,B:1,N:1};
+  var b=document.getElementById('board');
+  for(var r=0;r<8;r++)for(var c=0;c<8;c++){
+    var d=document.createElement('div');d.className=((r+c)%2?'d':'l');
+    if((r===0&&c===0)||(r===1&&c===2))d.className+=' hl';
+    var ch=pos[r][c];
+    if(ch!=='.'){var s=document.createElement('span');s.textContent=glyph[ch];s.className=white[ch]?'w':'bk';d.appendChild(s);}
+    b.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>
