@@ -1,0 +1,5 @@
+github.com/HuskerMinion/techo5/echod v0.0.0-20261220015614-045104f07350 h1:fv7hbymzz2QojguxSTJfXaDrWBu6asgtOhAf0LCNkyM=
+github.com/HuskerMinion/techo5/echod v0.0.0-20261220015614-045104f07350/go.mod h1:7ur8RvpLoMNKyjLboe1Si8UHLnGJhMWyRLt4Doyh2Pw=
+github.com/ajstarks/svgo v0.0.0-20200320125537-f189e35d30ca/go.mod h1:K08gAheRH3/J6wwsYMMT4xOr94bZjxIelGM0+d/wbFw=
+github.com/notnil/chess v1.10.0 h1:RR3MgS9G6zZmJ+VPTJolyxdaIgxoUPyUUY+2iaw35G0=
+github.com/notnil/chess v1.10.0/go.mod h1:cRuJUIBFq9Xki05TWHJxHYkC+fFpq45IWwk94DdlCrA=

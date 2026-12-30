@@ -1,0 +1,33 @@
+{
+  "id": "chess-alarm",
+  "version": "0.1.0",
+  "command": [
+    "chess-alarm"
+  ],
+  "ports": [],
+  "root": false,
+  "memory_mb": 48,
+  "api": 1,
+  "looks": true,
+  "capabilities": [
+    "screen",
+    "screen.full",
+    "screen.face",
+    "sound",
+    "timers",
+    "settings",
+    "commands"
+  ],
+  "commands": [
+    {"name": "ring"},
+    {"name": "show"}
+  ],
+  "settings": {
+    "fields": [
+      {"key": "chesscom_username", "label": "Chess.com username (empty: famous games)", "type": "string", "max": 64},
+      {"key": "puzzle_level", "label": "Puzzle difficulty", "type": "select", "options": ["easy", "medium", "hard", "any"]},
+      {"key": "alarm_sound", "label": "Alarm sound until solved", "type": "bool"}
+    ],
+    "test": false
+  }
+}
